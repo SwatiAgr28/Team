@@ -1,0 +1,60 @@
+{
+  "root_cause": "Unbounded memory allocation in in-memory cache causing monotonic RSS growth.",
+  "category": "memory_leak",
+  "confidence": 0.85,
+  "summary": "The service accumulated heap memory at 5 MB/second without releasing objects, driving RSS memory up significantly and risking container OOM termination.",
+  "evidence": [
+    {
+      "source": "metrics",
+      "observation": "Process RSS memory increased monotonically from 65 MB to 180 MB (+115 MB).",
+      "supports": "memory_leak"
+    },
+    {
+      "source": "logs",
+      "observation": "Repeating warnings indicating cache size expansion and uncollected allocations.",
+      "supports": "memory_leak"
+    },
+    {
+      "source": "changes",
+      "observation": "Memory leak fault toggled in system changes log.",
+      "supports": "memory_leak"
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-11-22T09:00:00Z",
+      "event": "Memory leak fault enabled allocating 5 MB/s"
+    },
+    {
+      "ts": "2026-11-22T09:00:20Z",
+      "event": "Process RSS memory exceeded 100 MB baseline"
+    },
+    {
+      "ts": "2026-11-22T09:00:30Z",
+      "event": "Incident Copilot opened anomaly incident"
+    }
+  ],
+  "blast_radius": "Entire demo_app container memory footprint approaching container limits.",
+  "ruled_out": [
+    "cpu_saturation (CPU remained steady during memory accumulation)",
+    "bad_deployment (zero 500 errors observed)"
+  ],
+  "remediation": [
+    {
+      "priority": 1,
+      "action": "Restart service container to release allocated memory arenas",
+      "command": "docker compose restart demo_app"
+    },
+    {
+      "priority": 2,
+      "action": "Implement LRU eviction bounds on in-memory caches"
+    },
+    {
+      "priority": 3,
+      "action": "Run memory profiler (tracemalloc) to locate uncollected object references"
+    }
+  ],
+  "missing_information": [
+    "Memory heap dump and object allocation counters"
+  ]
+}

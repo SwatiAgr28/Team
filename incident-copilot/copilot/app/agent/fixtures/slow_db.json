@@ -1,0 +1,60 @@
+{
+  "root_cause": "Long-running database maintenance query injected artificial latency into product queries.",
+  "category": "slow_database",
+  "confidence": 0.85,
+  "summary": "An intensive VACUUM FULL / sleep operation on PostgreSQL held locks and delayed queries on GET /products, elevating p95 latency above 1500ms while CPU remained normal.",
+  "evidence": [
+    {
+      "source": "db",
+      "observation": "Long-running database query detected: longest_query=1.5s blocking connections.",
+      "supports": "slow_database"
+    },
+    {
+      "source": "endpoints",
+      "observation": "GET /products p95 latency spiked to 2300ms due to database lock/query delay.",
+      "supports": "slow_database"
+    },
+    {
+      "source": "changes",
+      "observation": "Database maintenance operation recorded: DB maintenance: vacuum full started.",
+      "supports": "slow_database"
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-11-22T09:00:00Z",
+      "event": "Database maintenance vacuum full started with artificial delay"
+    },
+    {
+      "ts": "2026-11-22T09:00:10Z",
+      "event": "GET /products p95 latency elevated above 2000ms"
+    },
+    {
+      "ts": "2026-11-22T09:00:30Z",
+      "event": "Incident Copilot opened anomaly incident"
+    }
+  ],
+  "blast_radius": "Product browsing catalog (GET /products) experiencing 1.5s+ latency delays.",
+  "ruled_out": [
+    "cpu_saturation (host CPU remained low/normal)",
+    "bad_deployment (no application code modifications detected)"
+  ],
+  "remediation": [
+    {
+      "priority": 1,
+      "action": "Terminate blocking active queries in PostgreSQL",
+      "command": "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state != 'idle' AND query LIKE '%pg_sleep%';"
+    },
+    {
+      "priority": 2,
+      "action": "Reschedule database vacuum operations to off-peak maintenance windows"
+    },
+    {
+      "priority": 3,
+      "action": "Optimize product catalog table indexing"
+    }
+  ],
+  "missing_information": [
+    "PostgreSQL pg_locks lock contention graph"
+  ]
+}

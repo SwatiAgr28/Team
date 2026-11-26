@@ -1,0 +1,66 @@
+{
+  "root_cause": "PostgreSQL database connection pool exhausted by held connections, causing PoolTimeout and 503 errors.",
+  "category": "db_connection_pool_exhaustion",
+  "confidence": 0.95,
+  "summary": "The application's PostgreSQL connection pool was fully borrowed and not returned to the pool. Incoming requests timed out after 0.8s waiting for connections, returning HTTP 503 errors.",
+  "evidence": [
+    {
+      "source": "logs",
+      "observation": "PoolTimeout errors observed in service logs with HTTP 503 status.",
+      "supports": "db_connection_pool_exhaustion"
+    },
+    {
+      "source": "db",
+      "observation": "Connection pool saturated: in_use=5/5 with active connection lock.",
+      "supports": "db_connection_pool_exhaustion"
+    },
+    {
+      "source": "endpoints",
+      "observation": "All database-backed endpoints failing with 503 Service Unavailable.",
+      "supports": "db_connection_pool_exhaustion"
+    },
+    {
+      "source": "changes",
+      "observation": "Recent change event indicates connection pool exhaustion active.",
+      "supports": "db_connection_pool_exhaustion"
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-11-22T09:00:00Z",
+      "event": "Pool exhaustion fault enabled holding all database connections"
+    },
+    {
+      "ts": "2026-11-22T09:00:05Z",
+      "event": "First PoolTimeout error on GET /products returning 503"
+    },
+    {
+      "ts": "2026-11-22T09:00:30Z",
+      "event": "Incident Copilot opened anomaly incident"
+    }
+  ],
+  "blast_radius": "All database-backed endpoints (GET /products and POST /checkout) failing with HTTP 503.",
+  "ruled_out": [
+    "cpu_saturation (CPU remained within normal bounds)",
+    "memory_leak (RSS memory did not grow unboundedly)"
+  ],
+  "remediation": [
+    {
+      "priority": 1,
+      "action": "Release leaked database connections or restart application workers",
+      "command": "docker compose restart demo_app"
+    },
+    {
+      "priority": 2,
+      "action": "Increase maximum database connection pool size",
+      "command": "export POOL_SIZE=20"
+    },
+    {
+      "priority": 3,
+      "action": "Audit transaction scope and ensure connection checkout timeouts are enforced"
+    }
+  ],
+  "missing_information": [
+    "Application database connection pool metrics per worker thread"
+  ]
+}

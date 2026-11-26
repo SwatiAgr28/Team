@@ -1,0 +1,282 @@
+{
+  "routes": [
+    {
+      "route": "/",
+      "loaded": true,
+      "expected_text": "Mission Control Overview",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/incidents",
+      "loaded": true,
+      "expected_text": "Detected Incidents",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/incidents/7",
+      "loaded": true,
+      "expected_text": "#7",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/demo",
+      "loaded": true,
+      "expected_text": "Fault Injection & Demo Control",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/logs",
+      "loaded": true,
+      "expected_text": "Application Log Explorer",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/templates",
+      "loaded": true,
+      "expected_text": "Drain3 Log Templates",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/evaluation",
+      "loaded": true,
+      "expected_text": "Evaluation Suite",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/settings",
+      "loaded": true,
+      "expected_text": "Pipeline & Agent Settings",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    },
+    {
+      "route": "/about",
+      "loaded": true,
+      "expected_text": "Incident Copilot",
+      "failed_api_count": 0,
+      "console_errors_count": 0,
+      "failed_requests": [],
+      "console_errors": []
+    }
+  ],
+  "websocket": {
+    "live_pill": "live",
+    "ws_live_updating": true,
+    "transition_sequence": [
+      "Unknown",
+      "Unknown",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live",
+      "live"
+    ],
+    "saw_reconnecting": false,
+    "saw_recovered_live": true
+  },
+  "settings_persistence": {
+    "persisted": false,
+    "threshold": "0.65",
+    "open_min_anomalous": "2"
+  },
+  "guided_scenario": {
+    "bad_deploy_activated": true,
+    "incident_id": null,
+    "rca_completed": true,
+    "rca": {
+      "root_cause": "Defective release deploy v1.4.2 introduced a NullPointerException in CheckoutHandler.",
+      "category": "bad_deployment",
+      "confidence": 0.85,
+      "summary": "Deployment v1.4.2 released unhandled NullPointer exceptions on POST /checkout, producing a 60% failure rate for checkout requests. All other endpoints and system metrics remained normal.",
+      "evidence": [
+        {
+          "source": "changes",
+          "observation": "Deployment change recorded: deploy v1.4.2 released (checkout refactor).",
+          "supports": "bad_deployment"
+        },
+        {
+          "source": "logs",
+          "observation": "NullPointer in CheckoutHandler exceptions throwing HTTP 500 errors.",
+          "supports": "bad_deployment"
+        },
+        {
+          "source": "endpoints",
+          "observation": "Errors strictly isolated to POST /checkout endpoint (~60% failure rate) while other paths normal.",
+          "supports": "bad_deployment"
+        }
+      ],
+      "timeline": [
+        {
+          "ts": "2026-11-22T12:16:00+00:00",
+          "event": "Incident detected with title: Error spike on POST /checkout"
+        },
+        {
+          "ts": "2026-11-22T11:49:05.381000+00:00",
+          "event": "Change recorded: deploy v1.4.2 released (checkout refactor)"
+        },
+        {
+          "ts": "2026-11-22T11:51:12.126000+00:00",
+          "event": "Change recorded: rollback to v1.4.1"
+        },
+        {
+          "ts": "2026-11-22T11:55:46.519000+00:00",
+          "event": "Change recorded: deploy v1.4.2 released (checkout refactor)"
+        },
+        {
+          "ts": "2026-11-22T11:57:53.953000+00:00",
+          "event": "Change recorded: rollback to v1.4.1"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-531cc7b6: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-6e80ee03: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-db933fcf: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-94c58757: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-aeae4ed9: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-217bbf58: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-2e63fdd9: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-e44476a6: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-ace4757a: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-5fffaaef: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:00:00+00:00",
+          "event": "Change recorded: test-phase6-change-42d26a71: deploy v2.0"
+        },
+        {
+          "ts": "2026-11-22T12:02:54.844000+00:00",
+          "event": "Change recorded: deploy v1.4.2 released (checkout refactor)"
+        },
+        {
+          "ts": "2026-11-22T12:05:01.743000+00:00",
+          "event": "Change recorded: rollback to v1.4.1"
+        },
+        {
+          "ts": "2026-11-22T12:09:05.356000+00:00",
+          "event": "Change recorded: deploy v1.4.2 released (checkout refactor)"
+        },
+        {
+          "ts": "2026-11-22T12:11:07.616000+00:00",
+          "event": "Change recorded: rollback to v1.4.1"
+        },
+        {
+          "ts": "2026-11-22T12:15:13.018000+00:00",
+          "event": "Change recorded: deploy v1.4.2 released (checkout refactor)"
+        }
+      ],
+      "blast_radius": "POST /checkout endpoint failing for ~60% of all user checkout attempts.",
+      "ruled_out": [
+        "database_failure (database connection and latency normal)",
+        "cpu_saturation (CPU usage normal; error isolated to single handler)"
+      ],
+      "remediation": [
+        {
+          "priority": 1,
+          "action": "Rollback deployment immediately to stable version v1.4.1",
+          "command": "kubectl rollout undo deployment/shop-checkout"
+        },
+        {
+          "priority": 2,
+          "action": "Inspect and patch null check in CheckoutHandler",
+          "command": null
+        },
+        {
+          "priority": 3,
+          "action": "Add integration tests for missing payload fields in checkout flow",
+          "command": null
+        }
+      ],
+      "missing_information": [
+        "Commit diff for release v1.4.2"
+      ]
+    },
+    "all_faults_off": true
+  },
+  "functional": {
+    "incident_detail": {
+      "hasRootCause": true,
+      "hasConfidence": true,
+      "hasEvidence": true,
+      "hasRemediation": true,
+      "hasAnalyzeBtn": false,
+      "hasResolveBtn": false
+    },
+    "log_filter": {
+      "unfiltered": 50,
+      "filtered": 50
+    },
+    "templates": {
+      "freq": "GET /products <NUM> <MS> user=<ID>",
+      "recent": "GET /products <NUM> <MS> user=<ID>"
+    },
+    "evaluation": {
+      "hasQuickMode": true,
+      "hasStandardMode": true,
+      "hasMetrics": true,
+      "hasRunBtn": false
+    }
+  },
+  "responsive": {
+    "desktop_no_overflow": true,
+    "mobile_no_overflow": true,
+    "mobile_drawer_functional": true
+  }
+}

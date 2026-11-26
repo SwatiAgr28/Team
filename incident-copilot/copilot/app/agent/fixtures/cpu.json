@@ -1,0 +1,61 @@
+{
+  "root_cause": "CPU saturation from unconstrained busy-loop worker threads degrading service performance.",
+  "category": "cpu_saturation",
+  "confidence": 0.85,
+  "summary": "Process CPU utilization surged to near 100%, causing thread starvation and high request latencies across all API paths without producing HTTP error status codes.",
+  "evidence": [
+    {
+      "source": "metrics",
+      "observation": "CPU saturation observed: peak 100% utilization (>5x baseline of 2%).",
+      "supports": "cpu_saturation"
+    },
+    {
+      "source": "endpoints",
+      "observation": "Uniform latency increase across all HTTP endpoints due to CPU scheduling contention.",
+      "supports": "cpu_saturation"
+    },
+    {
+      "source": "changes",
+      "observation": "CPU fault toggle recorded in changes log.",
+      "supports": "cpu_saturation"
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-11-22T09:00:00Z",
+      "event": "CPU saturation fault enabled with 2 busy-loop threads"
+    },
+    {
+      "ts": "2026-11-22T09:00:10Z",
+      "event": "Endpoint latencies elevated above 300ms p95"
+    },
+    {
+      "ts": "2026-11-22T09:00:30Z",
+      "event": "Incident Copilot opened anomaly incident"
+    }
+  ],
+  "blast_radius": "All HTTP endpoints experienced elevated response latencies (>300ms p95).",
+  "ruled_out": [
+    "bad_deployment (errors are absent; pure performance degradation)",
+    "database_failure (DB query durations normal; thread starvation caused latency)"
+  ],
+  "remediation": [
+    {
+      "priority": 1,
+      "action": "Terminate rogue busy-loop worker threads",
+      "command": "pkill -f 'worker-cpu'"
+    },
+    {
+      "priority": 2,
+      "action": "Scale application replicas horizontally",
+      "command": "kubectl scale deployment/shop --replicas=5"
+    },
+    {
+      "priority": 3,
+      "action": "Implement CPU throttling limits and pod resource quotas"
+    }
+  ],
+  "missing_information": [
+    "Thread CPU profile stack trace"
+  ]
+}

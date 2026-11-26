@@ -1,0 +1,60 @@
+{
+  "root_cause": "TCP socket leak creating hundreds of unclosed connections in ESTABLISHED state.",
+  "category": "network_tcp_leak",
+  "confidence": 0.85,
+  "summary": "The service opened over 300 sockets without closing them, exhausting socket descriptors and inflating ESTABLISHED connection counts by over 5x normal baseline.",
+  "evidence": [
+    {
+      "source": "tcp",
+      "observation": "TCP ESTABLISHED socket count surged to ~600 (baseline was 10).",
+      "supports": "network_tcp_leak"
+    },
+    {
+      "source": "metrics",
+      "observation": "Elevated socket descriptors and unclosed network handles.",
+      "supports": "network_tcp_leak"
+    },
+    {
+      "source": "changes",
+      "observation": "TCP leak fault activity recorded in changes log.",
+      "supports": "network_tcp_leak"
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-11-22T09:00:00Z",
+      "event": "TCP leak fault enabled connecting 300 sockets to sink server"
+    },
+    {
+      "ts": "2026-11-22T09:00:15Z",
+      "event": "ESTABLISHED TCP sockets exceeded 500"
+    },
+    {
+      "ts": "2026-11-22T09:00:30Z",
+      "event": "Incident Copilot opened anomaly incident"
+    }
+  ],
+  "blast_radius": "Container network socket table and file descriptor capacity.",
+  "ruled_out": [
+    "db_connection_pool_exhaustion (PostgreSQL pool healthy; leak was in upstream sockets)",
+    "memory_leak (RSS memory remained stable)"
+  ],
+  "remediation": [
+    {
+      "priority": 1,
+      "action": "Restart application to close leaked socket descriptors",
+      "command": "docker compose restart demo_app"
+    },
+    {
+      "priority": 2,
+      "action": "Verify socket context managers and close handlers in client code"
+    },
+    {
+      "priority": 3,
+      "action": "Configure SO_KEEPALIVE and aggressive connection timeouts"
+    }
+  ],
+  "missing_information": [
+    "Remote destination IP breakdown of established sockets"
+  ]
+}

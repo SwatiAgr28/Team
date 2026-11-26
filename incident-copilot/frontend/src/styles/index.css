@@ -1,0 +1,74 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  :root.light {
+    color-scheme: light;
+    --bg-color: #F8FAFC;
+    --surface-color: #FFFFFF;
+    --surface-2-color: #F1F5F9;
+    --border-color: #CBD5E1;
+    --text-color: #0F172A;
+    --muted-color: #64748B;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased min-h-screen selection:bg-primary/30 selection:text-text;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0B1020;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #26325A;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6C8CFF;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Glass & Card helpers */
+.incident-card {
+  @apply bg-surface border border-border rounded-card shadow-card transition-all duration-150;
+}
+
+.incident-card-hover {
+  @apply hover:border-primary/50 hover:bg-surface-2;
+}
+
+.ai-card {
+  @apply bg-surface border border-ai/40 rounded-card shadow-glow;
+}

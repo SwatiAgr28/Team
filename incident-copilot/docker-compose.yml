@@ -1,0 +1,107 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    ports:
+      - "${DB_HOST_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    volumes:
+      - ./copilot/app/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copilot -d copilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  demo_app:
+    build:
+      context: ./demo_app
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql://copilot:copilot@db:5432/copilot
+      LOG_FILE: /logs/app.log
+      CHANGES_FILE: /logs/changes.log
+      POOL_SIZE: ${POOL_SIZE:-5}
+      MAX_FAULT_SECONDS: ${MAX_FAULT_SECONDS:-300}
+    mem_limit: 1g
+    volumes:
+      - applogs:/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  loadgen:
+    build:
+      context: ./loadgen
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      TARGET: http://demo_app:8001
+      RPS: ${RPS:-8}
+    depends_on:
+      demo_app:
+        condition: service_healthy
+
+  copilot:
+    build:
+      context: ./copilot
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://copilot:copilot@db:5432/copilot
+      LOG_FILE: /logs/app.log
+      CHANGES_FILE: /logs/changes.log
+      DEMO_APP_URL: http://demo_app:8001
+      LLM_MODE: ${LLM_MODE:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      WINDOW_SECONDS: ${WINDOW_SECONDS:-10}
+      WARMUP_WINDOWS: ${WARMUP_WINDOWS:-24}
+      MAX_FAULT_SECONDS: ${MAX_FAULT_SECONDS:-300}
+    volumes:
+      - applogs:/logs:ro
+      - copilot_data:/data
+      - ./copilot/app:/app/app
+      - ./copilot/tests:/app/tests
+      - ./scripts:/app/scripts
+      - ./results:/app/results
+    depends_on:
+      db:
+        condition: service_healthy
+      demo_app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      copilot:
+        condition: service_started
+
+volumes:
+  pgdata:
+  applogs:
+  copilot_data:

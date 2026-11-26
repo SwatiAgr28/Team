@@ -1,0 +1,61 @@
+{
+  "root_cause": "Defective release deploy v1.4.2 introduced a NullPointerException in CheckoutHandler.",
+  "category": "bad_deployment",
+  "confidence": 0.95,
+  "summary": "Deployment v1.4.2 introduced an unhandled NullPointerException on POST /checkout, causing a 60% failure rate for checkout requests. All other endpoints and system metrics remained healthy.",
+  "evidence": [
+    {
+      "source": "changes",
+      "observation": "Deployment change recorded: deploy v1.4.2 released (checkout refactor).",
+      "supports": "bad_deployment"
+    },
+    {
+      "source": "logs",
+      "observation": "NullPointer in CheckoutHandler exceptions emitting HTTP 500 status.",
+      "supports": "bad_deployment"
+    },
+    {
+      "source": "endpoints",
+      "observation": "Errors strictly isolated to POST /checkout (~60% failure rate) while GET /products remained 100% healthy.",
+      "supports": "bad_deployment"
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-11-22T09:00:00Z",
+      "event": "Deployment v1.4.2 released (checkout refactor)"
+    },
+    {
+      "ts": "2026-11-22T09:00:15Z",
+      "event": "First 500 error observed on POST /checkout"
+    },
+    {
+      "ts": "2026-11-22T09:00:30Z",
+      "event": "Incident Copilot opened anomaly incident"
+    }
+  ],
+  "blast_radius": "POST /checkout endpoint failing for ~60% of all user checkout attempts.",
+  "ruled_out": [
+    "database_failure (database connection pool and latency normal)",
+    "cpu_saturation (CPU usage normal; error isolated to single handler)"
+  ],
+  "remediation": [
+    {
+      "priority": 1,
+      "action": "Rollback deployment immediately to stable version v1.4.1",
+      "command": "kubectl rollout undo deployment/shop-checkout"
+    },
+    {
+      "priority": 2,
+      "action": "Inspect and patch null check in CheckoutHandler",
+      "command": "git diff v1.4.1..v1.4.2"
+    },
+    {
+      "priority": 3,
+      "action": "Add integration test for null fields in checkout request payload"
+    }
+  ],
+  "missing_information": [
+    "Commit diff for release v1.4.2"
+  ]
+}
